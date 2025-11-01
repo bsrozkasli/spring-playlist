@@ -2,53 +2,45 @@ package org.example.simpleapideployment.song;
 
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class SongService {
-    private final Map<Long, Song> store = new ConcurrentHashMap<>();
-    private final AtomicLong idSeq = new AtomicLong(1);
+
+    private final SongRepository repository;
+
+    public SongService(SongRepository repository) {
+        this.repository = repository;
+    }
 
     public Song create(Song song) {
-        long id = idSeq.getAndIncrement();
-        Song toSave = new Song(id, song.getTitle(), song.getArtist(), song.getDurationSeconds());
-        store.put(id, toSave);
-        return toSave;
+        // Ensure ID is null so JPA generates it
+        song.setId(null);
+        return repository.save(song);
     }
 
     public List<Song> findAll() {
-        Collection<Song> values = store.values();
-        return new ArrayList<>(values);
+        return repository.findAll();
     }
 
     public Song findById(long id) {
-        Song song = store.get(id);
-        if (song == null) {
-            throw new SongNotFoundException(id);
-        }
-        return song;
+        return repository.findById(id)
+                .orElseThrow(() -> new SongNotFoundException(id));
     }
 
     public Song update(long id, Song update) {
-        Song existing = store.get(id);
-        if (existing == null) {
-            throw new SongNotFoundException(id);
-        }
+        Song existing = repository.findById(id)
+                .orElseThrow(() -> new SongNotFoundException(id));
         existing.setTitle(update.getTitle());
         existing.setArtist(update.getArtist());
         existing.setDurationSeconds(update.getDurationSeconds());
-        return existing;
+        return repository.save(existing);
     }
 
     public void delete(long id) {
-        Song removed = store.remove(id);
-        if (removed == null) {
+        if (!repository.existsById(id)) {
             throw new SongNotFoundException(id);
         }
+        repository.deleteById(id);
     }
 }

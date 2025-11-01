@@ -1,6 +1,50 @@
 HELP.md
 target/
-.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.Assignment 2 Develop/Deploy Simple REST API
+                           Using the to-do app template, create and deploy a simple REST API application.
+                           - You can use .NET Web Api framework or any other framework (I.e Express, Flask, Nest.js,
+                           Spring Boot).
+                           - Your backend needs to be publicly available with a swagger page.
+                           - All data will be stored in memory database
+                           - You can add functionality as you wish
+                           - We DO NOT need the front end, we just need APIs and swagger
+                           - You can deploy your app to Azure, AWS, Vercel, Render or any hosting service you like. You
+                           can use AI to help in your deployment
+                           https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-web-api?view=aspnetcore8.0&tabs=visual-studio
+                           Group 1 – Address Book
+                           Create API endpoints for an address book to create, edit, delete, update and search addresses.
+                           Students
+                            ÜLKÜ BARTU SERBEST CEMİL FAHRECİ
+                            AYSİMA ADATEPE ALİ HAKTAN SIĞIN
+                            ELİF EMİNE GÜNAL ESRA ECE GÜNGÜNEY
+                            BERKAY HEREK IRMAK ARABACI
+                            DİLA GENÇAĞA DİLARA ACAR
+                            MEHMET UTKU GÜNDOĞDU AHMET KEMAL BİLİCİLER
+                            EMRE ŞENER YAĞMUR SABIRLI
+                           KEREM KOYUNCU
+                           Group 2 Playlist
+                           Students
+                            OZAN BÖCE DURU GENCAY
+                            MURAT HABİP OKAN SUDE KARAKAYA
+                            MELİKE AYTAÇ DOĞUKAN YEŞİLKAYA
+                            MELİSA DEMİRBAŞ BAŞAR ÖZKAŞLI
+                            PELİN DUMAN TEVFİK EFE AYDIN
+                            SELÇUK SUAT SAYIN KAAN YILMAZ
+                            DEFNE TEKYİĞİT HÜSEYİN BALCI
+                            LARA ÖZDUMAN MELİSA ŞENER
+
+                           DELIVERABLES
+                           - Link to your github code
+                           o A readme document in your github code repo that has
+                            code link to source code of the project i.e github, bitbucket
+                            your design, assumptions, and issues you encountered.
+                           - Link to your live website
+                           Example
+                           Code https://github.com/southriver/se4458-TodoApi
+                           Deployment https://yasar4458.azurewebsites.net/Swagger/index.html
+                           Steps for Azure Deployment – Sample deployment
+                           https://learn.microsoft.com/en-us/azure/app-service/deploy-zip?tabs=cli
+                           Make sure to choose Free F1jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
