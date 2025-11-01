@@ -1,7 +1,5 @@
 package org.example.simpleapideployment;
 
-import io.swagger.v3.oas.annotations.OpenAPIDefinition;
-import io.swagger.v3.oas.annotations.info.Info;
 import org.example.simpleapideployment.song.Song;
 import org.example.simpleapideployment.song.SongService;
 import org.springframework.boot.CommandLineRunner;
@@ -9,13 +7,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
-@OpenAPIDefinition(
-        info = @Info(
-                title = "Group2 Songs API",
-                version = "1.0.0",
-                description = "A simple in-memory CRUD API for songs with Swagger UI."
-        )
-)
 @SpringBootApplication
 public class SimpleApiDeploymentApplication {
 

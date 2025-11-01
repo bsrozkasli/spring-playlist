@@ -1,80 +1,199 @@
-# Group2 Songs API — Simple REST API with Swagger (In‑Memory H2)
+# Songs REST API
 
-A small CRUD API for managing songs (playlist). Built with Spring Boot 3 and documented with Swagger UI. Data is stored in an in‑memory H2 database and resets on each restart.
 
-## Live URLs
-- Swagger UI: https://spring-playlist-production.up.railway.app/swagger-ui/index.html
-- OpenAPI JSON: https://spring-playlist-production.up.railway.app/v3/api-docs
 
-## Tech Stack
-- Java 17
-- Spring Boot 3.5
-- H2 (in‑memory) + Spring Data JPA
-- springdoc‑openapi (Swagger UI)
 
-## Features
-- CRUD for `Song`
-- Validation on input
-- Consistent errors using Spring `ProblemDetail`
-- 3 sample songs added on startup
 
-## API Quick Summary
-Base path: `/api/group2/songs`
 
-Endpoints:
-- `POST /api/group2/songs` — Create (201)
-- `GET /api/group2/songs` — List all
-- `GET /api/group2/songs/{id}` — Get one
-- `PUT /api/group2/songs/{id}` — Update
-- `DELETE /api/group2/songs/{id}` — Delete (204)
 
-Validation:
-- `title`, `artist` must be non‑blank
-- `durationSeconds` must be >= 1
 
-## Run Locally
-Requirements: Java 17+, Maven (or Maven Wrapper).
+### Prerequisites
+- Java 17 or higher
+- Maven 3.6+ (Maven Wrapper included)
 
-Windows PowerShell:
-```
+### Running Locally
+
+**Windows:**
+```bash
 .\mvnw.cmd spring-boot:run
 ```
-macOS/Linux:
-```
+
+**macOS/Linux:**
+```bash
 ./mvnw spring-boot:run
 ```
-App: `http://localhost:8080`
-- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
-- API root: `http://localhost:8080/api/group2/songs`
-- H2 Console (dev): `http://localhost:8080/h2-console` (JDBC: `jdbc:h2:mem:playlist`, user: `sa`, password: empty)
 
-## Example Requests
-Create:
-```
+### Access Points
+- **Swagger UI**: `http://localhost:8080/swagger-ui`
+- **OpenAPI JSON**: `http://localhost:8080/v3/api-docs`
+- **API Base URL**: `http://localhost:8080/api/group2/songs`
+
+## 📚 API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/api/group2/songs` | Create a new song |
+| `GET` | `/api/group2/songs` | Get all songs |
+| `GET` | `/api/group2/songs/{id}` | Get song by ID |
+| `PUT` | `/api/group2/songs/{id}` | Update a song |
+| `DELETE` | `/api/group2/songs/{id}` | Delete a song |
+
+### Example Request
+
+```bash
 curl -X POST http://localhost:8080/api/group2/songs \
   -H "Content-Type: application/json" \
   -d '{"title":"Fix You","artist":"Coldplay","durationSeconds":295}'
 ```
-List:
+
+##  Design & Architecture
+
+### Architecture Layers
+
+The application follows a layered architecture pattern:
+
+1. **Controller Layer** (`SongController`)
+   - Handles HTTP requests and responses
+   - Validates input using Jakarta Bean Validation
+   - Returns appropriate HTTP status codes
+
+2. **Service Layer** (`SongService`)
+   - Contains business logic
+   - Handles entity mapping and transformations
+   - Throws custom exceptions for error scenarios
+
+3. **Repository Layer** (`SongRepository`)
+   - Extends Spring Data JPA `JpaRepository`
+   - Provides automatic CRUD operations
+   - No custom queries needed for basic operations
+
+4. **Exception Handling** (`GlobalExceptionHandler`)
+   - Centralized error handling using `@RestControllerAdvice`
+   - Returns standardized `ProblemDetail` responses (RFC 7807)
+   - Handles validation errors, not found errors, and malformed JSON
+
+### Design Decisions
+
+1. **In-Memory Database (H2)**
+   - Chosen for simplicity and quick development
+   - No external database setup required
+   - Data resets on application restart (acceptable for this project scope)
+
+2. **Spring Data JPA**
+   - Reduces boilerplate code for database operations
+   - Automatic query generation from method names
+   - Easy migration to persistent databases if needed
+
+3. **RESTful Design**
+   - Follows REST principles with proper HTTP verbs
+   - Uses appropriate HTTP status codes (201, 200, 404, 204, 400)
+   - Resource-based URL structure (`/api/group2/songs`)
+
+4. **ProblemDetail for Errors**
+   - Adopts RFC 7807 standard for error responses
+   - Provides structured, machine-readable error information
+   - Consistent error format across all endpoints
+
+5. **Swagger/OpenAPI Documentation**
+   - Automatic API documentation generation
+   - Interactive UI for testing endpoints
+   - Schema annotations on models for better documentation
+
+6. **CORS Configuration**
+   - Configured to allow cross-origin requests
+   - Separate mappings for API endpoints, Swagger UI, and OpenAPI docs
+   - Useful for frontend integration
+
+7. **Validation Strategy**
+   - Bean Validation annotations on entity (`@NotBlank`, `@NotNull`, `@Min`)
+   - Automatic validation at controller level with `@Valid`
+   - Clear error messages for validation failures
+
+##  Assumptions
+
+1. **Database Persistence**: Data persistence is not required - in-memory H2 database is sufficient for this project. Data loss on restart is acceptable.
+
+2. **API Scope**: The API focuses on basic CRUD operations for songs. Additional features like search, pagination, or filtering were not required for the initial implementation.
+
+3. **Authentication/Authorization**: No authentication or authorization mechanisms are implemented. The API is publicly accessible (as per requirements).
+
+4. **Port Configuration**: The application supports dynamic port configuration via environment variable (`PORT`), making it deployment-ready for cloud platforms.
+
+5. **Error Handling**: All errors are handled gracefully with meaningful messages. The API never exposes internal implementation details or stack traces.
+
+6. **Data Validation**: Client-side validation is expected, but server-side validation is enforced to ensure data integrity.
+
+7. **Deployment**: The application is designed to be deployed on cloud platforms (Railway, Azure, AWS, Render, etc.) without code changes, only configuration.
+
+##  Issues Encountered & Solutions
+
+
+
+### Issue 2: Duplicate OpenAPI Definitions
+**Problem**: OpenAPI documentation was not generating correctly due to conflicting definitions.
+
+**Root Cause**: Both `@OpenAPIDefinition` annotation on the main application class and `@Bean` OpenAPI configuration existed simultaneously, causing conflicts.
+
+**Solution**: Removed `@OpenAPIDefinition` annotation from `SimpleApiDeploymentApplication` class and kept only the bean-based configuration in `OpenApiConfig`.
+
+### Issue 3: Port Configuration for Deployment
+**Problem**: Initial deployment attempts failed because the application wasn't properly configured to use dynamic ports from cloud platform environment variables.
+
+**Solution**: 
+- Used `${PORT:8080}` syntax in `application.properties` to support both environment variables and default value
+- Added `server.forward-headers-strategy=framework` for proper handling behind proxies/load balancers
+
+### Issue 4: Azure App Service Deployment Challenges
+**Problem**: Attempted to deploy to Azure App Service but encountered region/tier limitations on the Free (F1) plan. The pricing tier wasn't available in the selected regions, and there were capacity/quota errors.
+
+**Solution**: 
+- Switched deployment platform to Railway, which provides better support for Java/Spring Boot applications
+- Railway automatically handles JAR file deployment and port configuration
+- No additional configuration files needed beyond standard Maven build
+
+
+
+##  Tech Stack
+
+- **Java 17**
+- **Spring Boot 3.5.7**
+- **Spring Data JPA**
+- **H2 Database** (in-memory)
+- **Springdoc OpenAPI 2.7.0** (Swagger UI)
+- **Jakarta Bean Validation**
+- **Maven**
+
+##  Building & Deployment
+
+### Build
+```bash
+.\mvnw.cmd clean package
 ```
-curl http://localhost:8080/api/group2/songs
+
+### Deploy to Railway
+- **Build Command**: `./mvnw -DskipTests package`
+- **Start Command**: `java -jar target/SimpleAPIDeployment-0.0.1-SNAPSHOT.jar`
+
+### Live URLs
+- **Swagger UI**: [https://spring-playlist-production.up.railway.app/swagger-ui/index.html](https://spring-playlist-production.up.railway.app/swagger-ui/index.html)
+- **OpenAPI JSON**: [https://spring-playlist-production.up.railway.app/v3/api-docs](https://spring-playlist-production.up.railway.app/v3/api-docs)
+
+##  Project Structure
+
+```
+src/main/java/org/example/simpleapideployment/
+├── config/
+│   ├── CorsConfig.java          # CORS configuration
+│   └── OpenApiConfig.java       # OpenAPI/Swagger configuration
+├── song/
+│   ├── Song.java                # Entity model with validation
+│   ├── SongController.java      # REST endpoints
+│   ├── SongService.java         # Business logic
+│   ├── SongRepository.java      # Data access (JPA)
+│   ├── SongNotFoundException.java
+│   └── GlobalExceptionHandler.java
+└── SimpleApiDeploymentApplication.java
 ```
 
-## Deployment
-I tried deploying to Azure App Service, but I couldn’t finish because of region/tier limits on the Free (F1) plan. In my subscription/regions, the pricing tier wasn’t available or there were capacity/quota errors. After a few attempts, I decided to deploy to Railway instead.
-
-Railway
-- Build: `./mvnw -DskipTests package`
-- Start: `java -jar target/SimpleAPIDeployment-0.0.1-SNAPSHOT.jar`
-- Notes: The app already supports `PORT` via `server.port=${PORT:8080}`. After deploy, open `/swagger-ui/index.html`.
-
-## Deliverables
-- Code: <ADD_YOUR_GITHUB_REPO_URL_HERE>
-- Deployment (Swagger UI): https://spring-playlist-production.up.railway.app/swagger-ui/index.html
-- OpenAPI JSON: https://spring-playlist-production.up.railway.app/v3/api-docs
-
-## Troubleshooting (short)
-- If `/v3/api-docs` returns 500 → global exception handler uses Spring `ProblemDetail`, which fixes common OpenAPI scan issues.
-- Port binding in prod → `server.port=${PORT:8080}` already set.
-- H2 Console should be used only in local/dev.
+---
 
